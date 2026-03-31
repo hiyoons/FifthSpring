@@ -2,7 +2,8 @@
 <html lang="en"
       xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{base-layout::layout(~{::section})}">
+      th:replace="~{base-layout::layout(~{::section})}" xmlns:sec="http://www.w3.org/1999/xhtml">
+
 <body>
 <section class="container">
 
@@ -30,12 +31,20 @@
             <td th:text="${#calendars.format(playList.updated,'yyyy-MM-dd HH:mm:ss')}">2024-06-30 10:10:25</td>
         </tr>
         <tr>
+            <td>조회 수</td>
+            <td th:text="${playList.viewCnt}"></td>
+        </tr>
+        <tr>
+            <td>좋아요 수</td>
+            <td th:text="${playList.likeCnt}"></td>
+
+        </tr>
+        <tr>
             <td>해시태그</td>
 
                 <td th:if="${playList.getTagList.size()!=0}" th:each="tag : ${playList.getTagList}">
-                    <a type="button">
-                        <button th:text="${tag.getTagName}" class="btn btn-dark"></button>
-                    </a>
+                    <button th:text="${tag.getTagName}" class="btn btn-dark"  th:onclick="|location.href='@{/playlist/tag/{tagName}(tagName=${tag.getTagName})}'|"></button>
+
                 </td>
 
         </tr>
@@ -51,10 +60,15 @@
     </table>
 
     <a type="button" class="btn btn-info btn-sm"  th:href="@{/playlist/all}">목록</a>
-
-    <a type="button" class="btn btn-warning btn-sm" th:href="@{/playlist/content/edit/{id}(id=${playList.id})}">수정</a>
+    <span th:if="${#authentication.principal.username}==${playList.userEmail}">
+        <a type="button" class="btn btn-warning btn-sm" th:href="@{/playlist/content/edit/{id}(id=${playList.id})}">수정</a>
 
     <button type="button" class="btn btn-danger btn-sm" id="deleteBtn">삭제</button>
+    </span>
+    <a type="button" th:id="'likeBtn-' + ${playList.id}"
+       th:class="${liked} ? 'bi bi-heart-fill' : 'bi bi-heart'"
+       th:data-post-id="${playList.id}"
+       th:data-liked="${liked}"></a>
 
 
 <!--    <th:block sec:authorize="isAuthenticated()" th:if="${#authentication.principal.memberId == article.getMemberId}">-->

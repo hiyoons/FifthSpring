@@ -5,6 +5,8 @@
       th:replace="~{base-layout::layout(~{::section})}">
 <body>
 <section class="container">
+    <a type="button"  class="btn btn-primary" th:href="@{/playlist/all/sorted/date}">최신순</a>
+
     <div id="map" style="width:100%;height:350px;"></div>
     <table class="table">
         <thead>
@@ -13,6 +15,8 @@
             <td>위치</td>
 
             <td style="width: 20%;">수정날짜</td>
+            <td>조회수</td>
+            <td>좋아요 수</td>
         </tr>
         </thead>
         <tbody>
@@ -21,6 +25,8 @@
             <td><a th:text="${songArticle.address}" th:href="@{/playlist/content(id=${songArticle.id})}">address</a></td>
 
             <td th:text="${#calendars.format(songArticle.updated,'yyyy-MM-dd HH:mm:ss')}">2024-06-30 09:03:19</td>
+            <td th:text="${songArticle.viewCnt}"></td>
+            <td th:text="${songArticle.likeCnt}"></td>
         </tr>
         </tbody>
     </table>

@@ -17,7 +17,6 @@ if(updateButton) {
                               href: anchor.getAttribute("href"),
                            text: anchor.querySelector("button.btn-success").textContent.trim()
 
-//                              text: anchor.textContent
                             }));
 
             }
@@ -287,3 +286,49 @@ function updateHiddenInput() {
 }
 
 
+//좋아요 버튼 업데이트
+const articleId = document.getElementById('playlist-id').textContent;
+
+const likeBtn =  document.getElementById('likeBtn-' + articleId);
+if(likeBtn){
+
+    likeBtn.addEventListener('click',function()
+    {
+        const postId = this.dataset.postId;
+         const liked = this.dataset.liked === 'true';
+
+          body = JSON.stringify({
+                                 id : Number(postId),
+                                 });
+        function success() {
+                               alert('업데이트 완료되었습니다.');
+                               alert(body);
+
+                               location.replace('/playlist/content?id='+Number(postId));
+                           };
+                           function fail() {
+                               alert('업데이트 실패했습니다.');
+                               alert(body);
+                               location.replace('/playlist/content?id='+Number(postId));
+                           };
+
+        if(liked){
+              httpRequest('PUT','/playlist/like/delete?id='+Number(postId), body, success, fail);
+              this.classList.remove('bi-heart-fill');
+              this.classList.add('bi-heart');
+              this.dataset.liked = 'false';
+        }
+        else{
+
+            httpRequest('PUT','/playlist/like/add?id='+Number(postId), body, success, fail);
+
+            this.classList.remove('bi-heart');
+            this.classList.add('bi-heart-fill');
+            this.dataset.liked = 'true';
+
+        }
+
+        }
+    )
+
+}

@@ -26,11 +26,11 @@ public class PlayListSongService {
                 .map(
                     song->songService.findByHref(song.getHref())
                             .orElseGet(()->songService.save(song.getHref(),song.getText())))
-                .forEach(song->mapSongAndArticle(playListArticle,song));
+                .forEach(song->mapSongAndArticle(playListArticle.getId(),song));
     }
 
-    public void updateSongList(PlayListArticle playListArticle,List<SongPlaylistMap> songList){
-        List<SongPlaylistMap> tar1 = playlistSongRepository.findAllByPlayListArticle(playListArticle);
+    public void updateSongList(Long id,List<SongPlaylistMap> songList){
+        List<SongPlaylistMap> tar1 = playlistSongRepository.findAllByPlayListArticleId(id);
 
 
         List<String> titleList= new ArrayList<>();
@@ -48,15 +48,15 @@ public class PlayListSongService {
         }
 
     }
-    private void mapSongAndArticle(PlayListArticle playListArticle, Song song){
-        List<SongPlaylistMap> songPlaylistMap = playlistSongRepository.findAllByPlayListArticle(playListArticle);
+    private void mapSongAndArticle(Long id, Song song){
+        List<SongPlaylistMap> songPlaylistMap = playlistSongRepository.findAllByPlayListArticleId(id);
         PlayListArticle targetPlaylist = songPlaylistMap.getLast().getPlayListArticle();
         SongPlaylistMap updateSongPtMap = SongPlaylistMap.builder().playListArticle(targetPlaylist).song(song).build();
         playlistSongRepository.save(updateSongPtMap);
     }
 
-    public List<SongPlaylistMap> findSongListByPlayList(PlayListArticle playListArticle){
-        return playlistSongRepository.findAllByPlayListArticle(playListArticle);
+    public List<SongPlaylistMap> findSongListByPlayListId(Long articleId){
+        return playlistSongRepository.findAllByPlayListArticleId(articleId);
     }
 }
 

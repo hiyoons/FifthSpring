@@ -1,5 +1,6 @@
 package com.example.FifthSpring.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
@@ -11,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name="song")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Song {
 
     @Id
@@ -24,7 +26,7 @@ public class Song {
     private String href;
 
 
-    @OneToMany(mappedBy = "song",orphanRemoval = true,cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "song",orphanRemoval = true,cascade = CascadeType.ALL,fetch = FetchType.LAZY)
     private List<SongPlaylistMap> songPlaylistMap;
 
 

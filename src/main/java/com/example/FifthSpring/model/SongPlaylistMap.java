@@ -23,12 +23,12 @@ public class SongPlaylistMap {
 
 
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnore
     @JoinColumn(name="play_list_article_id")
     private PlayListArticle playListArticle;
 
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.ALL,fetch = FetchType.LAZY)
     @JoinColumn(name="song_id")
     @JsonIgnore
     private Song song;

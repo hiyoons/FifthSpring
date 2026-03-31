@@ -2,15 +2,19 @@ package com.example.FifthSpring.controller;
 
 import com.example.FifthSpring.dto.PlayListDto;
 import com.example.FifthSpring.dto.PlayListForm;
+import com.example.FifthSpring.dto.ShortPlayListDto;
 import com.example.FifthSpring.service.PlayListArticleService;
 import com.example.FifthSpring.service.YoutubeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -31,22 +35,34 @@ public class PlaylistLocationController {
         public String getPlaylistMapList(@PageableDefault(size=10,sort="id",direction = Sort.Direction.DESC) Pageable pageable, Model model){
 
             Page<PlayListDto> page = playListArticleService.findAll(pageable);
-            System.out.println("page");
-            System.out.println(page);
+
             model.addAttribute("page",page);
             model.addAttribute("kakaoApiKey",apiKey);
             return "playlistarticle-all";
 
         }
 
-        @GetMapping("/content")
-        public String getPlayListContent(@RequestParam(name="id") long id,Model model){
-            PlayListDto playListDto = playListArticleService.findById(id);
-            System.out.println(playListDto);
-            System.out.println(playListDto.getLatitude());
-            System.out.println(playListDto.getLongitude());
-            System.out.println(playListDto.getSongList());
+        @GetMapping("/all/sorted/date")
+        public String getPlaylistOrderByDate(@PageableDefault(size=10,sort="created",direction = Sort.Direction.DESC) Pageable pageable, Model model){
+            Page<PlayListDto> page = playListArticleService.findAll(pageable);
 
+            model.addAttribute("page",page);
+            model.addAttribute("kakaoApiKey",apiKey);
+            return "playlistarticle-all";
+        }
+
+        @GetMapping("/content")
+        public String getPlayListContent(@AuthenticationPrincipal UserDetails userDetails,@RequestParam(name="id") long id, Model model){
+
+
+
+            PlayListDto playListDto =  playListArticleService.viewInc(id); //조회수 증가
+            //현재 사용자가 좋아요에 포함되면? true
+            //현재 로그인한 사람?
+
+            String email = userDetails.getUsername();
+            Boolean liked = playListArticleService.isLike(id,email);
+            model.addAttribute("liked",liked);
             model.addAttribute("playList",playListDto);
             model.addAttribute("kakaoApiKey",apiKey);
 
@@ -96,8 +112,7 @@ public class PlaylistLocationController {
 
                 return "/playlist/content/edit/"+playListForm.getId();
             }
-            System.out.println("controller 에서 form 결과");
-            System.out.println(playListForm);
+
             youtubeService.update(playListForm);
             model.addAttribute("kakaoApiKey",apiKey);
 
@@ -112,9 +127,47 @@ public class PlaylistLocationController {
             model.addAttribute("kakaoApiKey",apiKey);
 
             return "/playlist/all";
-//            return "redirect:/playlist/all";
-            //@ResponseBody
+
         }
+
+    @GetMapping("/tag/{tagName}")
+    public String getAllByTag(@PathVariable(name="tagName")  String tagName,@PageableDefault(size=10,sort="id",direction = Sort.Direction.DESC) Pageable pageable, Model model){
+        Page<ShortPlayListDto> resultPage = playListArticleService.findByHashTag(tagName,pageable);
+//        Page<PlayListDto> resultPage = playListArticleService.findByHashTag(tagName,pageable);
+
+        model.addAttribute("page",resultPage);
+        model.addAttribute("kakaoApiKey",apiKey);
+        return "search-tag-list";
+
+    }
+
+    @PutMapping("/like/add")
+    @ResponseBody
+    public String addLikePost(@AuthenticationPrincipal UserDetails userDetails,@RequestParam(name="id") long id,Model model){
+            String userEmail = userDetails.getUsername();
+            PlayListDto playListDto = playListArticleService.addLike(id,userEmail);
+
+        model.addAttribute("liked",true);
+
+            model.addAttribute("playList",playListDto);
+        model.addAttribute("kakaoApiKey",apiKey);
+            return "redirect:/playlist/content?id="+id;
+    }
+
+    @PutMapping("/like/delete")
+    @ResponseBody
+    public String decreaseLikePost(@AuthenticationPrincipal UserDetails userDetails,@RequestParam(name="id") long id,Model model){
+        String userEmail = userDetails.getUsername();
+        PlayListDto playListDto = playListArticleService.decreaseLike(id,userEmail);
+
+        model.addAttribute("playList",playListDto);
+
+        model.addAttribute("liked",false);
+        model.addAttribute("kakaoApiKey",apiKey);
+        return "redirect:/playlist/content?id="+id;
+    }
+
+
 
 
 }

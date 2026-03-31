@@ -62,12 +62,13 @@ public class YoutubeService {
         return response.getItems();
     }
 
-    private PlayListDto mapToPlaysListDto(PlayListArticle playListArticle){
+    private PlayListDto mapToPlayListDto(PlayListArticle playListArticle){
 
+        Long articleId = playListArticle.getId();
         List<TagPlaylistMap> tagPlaylistMaps =
-                playListHashTagService.findHashtagListByPlaylistArticle(playListArticle);
+                playListHashTagService.findHashtagListByPlaylistArticleId(articleId);
         List<SongPlaylistMap> songPlaylistMaps =
-                playListSongService.findSongListByPlayList(playListArticle);
+                playListSongService.findSongListByPlayListId(articleId);
 
         //변환하기
         List<HashTag> tagList = tagPlaylistMaps.stream().map(TagPlaylistMap::getHashTag).toList();
@@ -75,7 +76,7 @@ public class YoutubeService {
         List<Song> songLists = songPlaylistMaps.stream().map(SongPlaylistMap::getSong).toList();
 
 
-        return PlayListDto.builder().id(playListArticle.getId()).latitude(playListArticle.getLatitude()).longitude(playListArticle.getLongitude()).address(playListArticle.getAddress()).songList(songLists).created(playListArticle.getCreated())
+        return PlayListDto.builder().id(articleId).latitude(playListArticle.getLatitude()).longitude(playListArticle.getLongitude()).address(playListArticle.getAddress()).songList(songLists).created(playListArticle.getCreated())
                 .updated(playListArticle.getUpdated()).tagList(tagList).build();
     }
 

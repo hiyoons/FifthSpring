@@ -7,6 +7,7 @@ import com.example.FifthSpring.repository.AuthorityRepository;
 import com.example.FifthSpring.repository.MemberRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
@@ -29,25 +30,23 @@ public class SecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http .authorizeHttpRequests(authorize->authorize
                         .requestMatchers("/",
-                                "/article/list",
-                                "/article/content",
-                                "/article/add",
+                                "/join",
                                 "/api/new-article",
                                 "/youtube/**",
                                 "/youtube/search/**",
                                 "/api/youtube/**",
                                 "/api/youtube/search/**",
-                                "/map/**","/playlist/**"
+                                "/map/**","/playlist/all/**","/playlist/tag/{tagName}"
                         ,"/swagger", "/swagger-ui.html", "/swagger-ui/**", "/api-docs", "/api-docs/**", "/v3/api-docs/**")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET,"/playlist/content").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()  // 정적 리소스
+                        .requestMatchers("/playlist/content/edit/{id}","/playlist/delete","/playlist/add","/playlist/like/**").authenticated()
                         .requestMatchers("/member/**")
                         .hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("/signup")
-                        .permitAll()
                         .anyRequest().authenticated())
                 .httpBasic(withDefaults())
-                .formLogin(login->login.loginPage("/login").permitAll())
+                .formLogin(login->login.loginPage("/login").defaultSuccessUrl("/playlist/all").permitAll())
                 .logout(logout->logout.logoutUrl("/logout").permitAll());
         return http.csrf(csrf->csrf.disable()).build();
 
@@ -60,30 +59,6 @@ public class SecurityConfiguration {
     }
 
 
-    public UserDetailsService userDetailsServiceEmbeded(MemberRepository memberRepository) {
-        return new UserDetailsService() {
-            @Override
-            public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-                Member member = memberRepository.findByEmail(username).orElseThrow();
-                return new UserDetails() {
-                    @Override
-                    public Collection<? extends GrantedAuthority> getAuthorities() {
-                        return List.of();
-                    }
-
-                    @Override
-                    public String getPassword() {
-                        return member.getPassword();
-                    }
-
-                    @Override
-                    public String getUsername() {
-                        return member.getEmail();
-                    }
-                };
-            }
-        };
-    }
 
     @Bean
     public UserDetailsService userDetailsService(MemberRepository memberRepository, AuthorityRepository authorityRepository) {

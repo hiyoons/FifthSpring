@@ -2,7 +2,6 @@ package com.example.FifthSpring.model;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -30,19 +29,32 @@ public class PlayListArticle {
     private double latitude;
     private double longitude;
 
-
+    private int viewCnt;
+    private int likeCnt;
     @CreatedDate
     private Date created;
     @LastModifiedDate
     private Date updated;
 
-    @OneToMany(mappedBy = "playListArticle",orphanRemoval = true,cascade = CascadeType.ALL)
-    @Setter
+    @ManyToOne
+    @JoinColumn(name="member_id")
+    private Member member;
 
+    @OneToMany(mappedBy = "playListArticle",orphanRemoval = true,cascade = CascadeType.ALL,fetch = FetchType.EAGER)
+    private List<PostLike> likeList;
+
+    @OneToMany(mappedBy = "playListArticle",orphanRemoval = true,cascade = CascadeType.ALL,fetch = FetchType.LAZY)
+    @Setter
     private List<TagPlaylistMap> tagList;
 
-    @OneToMany(mappedBy = "playListArticle",orphanRemoval = true,cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "playListArticle",orphanRemoval = true,cascade = CascadeType.ALL,fetch = FetchType.LAZY)
     @Setter
-
     private List<SongPlaylistMap> songList;
+
+
+
+//
+//    @OneToMany(mappedBy = "playListArticle",orphanRemoval = true,cascade = CascadeType.ALL,fetch = FetchType.LAZY)
+//    @Setter
+//    private List<Comment> commentList;
 }
