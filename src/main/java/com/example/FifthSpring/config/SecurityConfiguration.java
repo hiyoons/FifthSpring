@@ -8,6 +8,7 @@ import com.example.FifthSpring.repository.MemberRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.retry.annotation.EnableRetry;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
@@ -25,12 +26,14 @@ import java.util.List;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
+@EnableRetry
 public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http .authorizeHttpRequests(authorize->authorize
                         .requestMatchers("/",
                                 "/join",
+                                "/login",
                                 "/api/new-article",
                                 "/youtube/**",
                                 "/youtube/search/**",
@@ -79,6 +82,8 @@ public class SecurityConfiguration {
             @Override
             public void customize(WebSecurity web) {
                 web.ignoring().requestMatchers(
+
+                        "/favicon.ico","/resources/**","/error",
                         "/css/**",
                         "/js/**",
                         "/image/**",

@@ -8,6 +8,10 @@ import com.example.FifthSpring.model.*;
 import com.example.FifthSpring.repository.LikeRepository;
 import com.example.FifthSpring.repository.MemberRepository;
 import com.example.FifthSpring.repository.PlaylistArticleRepository;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Propagation;
 import lombok.RequiredArgsConstructor;
@@ -140,21 +144,35 @@ public class PlayListArticleService {
 
     }
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Retryable(value={ObjectOptimisticLockingFailureException.class}
+    , maxAttempts = 100,backoff = @Backoff(delay=50))
     public PlayListDto decreaseLike(Long id,String email) {
+/* 비관적 락*/
+//        /*lock 걸기*/
+//        PlayListArticle targetPost = playlistArticleRepository.findByIdWithPessimisticLock(id).orElseThrow();//정합성 테스트
+//        /*lock 걸린 상태에서 카운트 감소*/
+//        playlistArticleRepository.decreaseLike(id);
+//        /*좋아요 삭제*/
+//        Member member = memberRepository.findByEmail(email).orElseThrow();
+//        likeRepository.deleteByPlayListArticleIdAndMember(id,member.getId()); // 순서 변경
+        System.out.println("재시도 횟수: " + RetrySynchronizationManager.getContext().getRetryCount());
 
-        /*lock 걸기*/
-        PlayListArticle targetPost = playlistArticleRepository.findByIdWithPessimisticLock(id).orElseThrow();//정합성 테스트
-        /*lock 걸린 상태에서 카운트 감소*/
-        playlistArticleRepository.decreaseLike(id);
-        /*좋아요 삭제*/
+        /* 낙관적 락 */
+        PlayListArticle targetPost = playlistArticleRepository.findByIdWithOptimisticLock(id).orElseThrow();
+
+        if (targetPost.getLikeCnt() <=0 )
+        {
+            throw new IllegalArgumentException("likeCnt는 0 이하가 될 수 없습니다");
+        }
+        targetPost.decreaseLike(); //엔티티 내부에서 likeCnt 처리
         Member member = memberRepository.findByEmail(email).orElseThrow();
-        likeRepository.deleteByPlayListArticleIdAndMember(id,member.getId()); // 순서 변경
-    
-
-//        PlayListArticle targetPost =playlistArticleRepository.findById(id).orElseThrow();
+        likeRepository.deleteByPlayListArticleIdAndMember(id,member.getId()); // member엔티티 변경
 
 
         return mapToPlayListDto(targetPost);
 
     }
+
+
+
 }

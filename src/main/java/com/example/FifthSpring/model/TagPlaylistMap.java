@@ -1,5 +1,6 @@
 package com.example.FifthSpring.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -22,14 +23,14 @@ public class TagPlaylistMap {
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnore
+    @JsonBackReference
     @JoinColumn(name="play_list_article_id")
     private PlayListArticle playListArticle;
 
 
     @ManyToOne(cascade = CascadeType.ALL,fetch = FetchType.LAZY)
     @JoinColumn(name="hashtag_id")
-    @JsonIgnore
+    @JsonBackReference
     private HashTag hashTag;
 
     @CreatedDate
