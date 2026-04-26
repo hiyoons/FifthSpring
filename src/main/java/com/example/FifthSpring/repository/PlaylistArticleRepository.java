@@ -16,15 +16,11 @@ import java.util.Optional;
 
 public interface PlaylistArticleRepository extends JpaRepository<PlayListArticle,Long> {
     Optional<PlayListArticle> findById(Long id);
-//비관적 락
-//    @Lock(value = LockModeType.PESSIMISTIC_WRITE)
-//    @Query("Select p from PlayListArticle p where p.id = :id")
-//    @Transactional
-//    Optional<PlayListArticle> findByIdWithPessimisticLock(@Param(value = "id") Long id);
 
-    @Lock(LockModeType.OPTIMISTIC)
+    @Lock(value = LockModeType.PESSIMISTIC_WRITE)
     @Query("Select p from PlayListArticle p where p.id = :id")
-    Optional<PlayListArticle> findByIdWithOptimisticLock(@Param(value = "id") Long id);
+    @Transactional
+    Optional<PlayListArticle> findByIdWithPessimisticLock(@Param(value = "id") Long id);
 
     Page<PlayListArticle> findByIdIn(List<Long> ids, Pageable pageable);
 
@@ -39,10 +35,10 @@ public interface PlaylistArticleRepository extends JpaRepository<PlayListArticle
     @Query("Update PlayListArticle p SET p.likeCnt = p.likeCnt + 1 where p.id = :articleId")
     void increaseLike(@Param(value = "articleId") Long articleId);
 
-//    @Modifying
-//    @Transactional
-//    @Query("Update PlayListArticle p SET p.likeCnt = p.likeCnt - 1 where p.id = :articleId")
-//    void decreaseLike(@Param(value = "articleId") Long articleId);
+    @Modifying
+    @Transactional
+    @Query("Update PlayListArticle p SET p.likeCnt = p.likeCnt - 1 where p.id = :articleId")
+    void decreaseLike(@Param(value = "articleId") Long articleId);
 
 
 }

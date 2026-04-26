@@ -57,6 +57,8 @@ public class PlaylistLocationController {
 
 
             PlayListDto playListDto =  playListArticleService.viewInc(id); //조회수 증가
+            //현재 사용자가 좋아요에 포함되면? true
+            //현재 로그인한 사람?
 
             String email = userDetails.getUsername();
             Boolean liked = playListArticleService.isLike(id,email);

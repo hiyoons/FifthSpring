@@ -2,7 +2,6 @@ package com.example.FifthSpring.model;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -42,7 +41,6 @@ public class PlayListArticle {
     private Member member;
 
     @OneToMany(mappedBy = "playListArticle",orphanRemoval = true,cascade = CascadeType.ALL,fetch = FetchType.EAGER)
-    @JsonManagedReference
     private List<PostLike> likeList;
 
     @OneToMany(mappedBy = "playListArticle",orphanRemoval = true,cascade = CascadeType.ALL,fetch = FetchType.LAZY)
@@ -55,17 +53,6 @@ public class PlayListArticle {
 
 
 
-
-    //낙관적락
-    @Version
-    private int version;
-
-    public void decreaseLike(){
-        if(this.likeCnt <=0){
-            throw new IllegalStateException("likeCnt는 0 이하가 될 수 없습니다.");
-        }
-        this.likeCnt--;
-    }
 //
 //    @OneToMany(mappedBy = "playListArticle",orphanRemoval = true,cascade = CascadeType.ALL,fetch = FetchType.LAZY)
 //    @Setter

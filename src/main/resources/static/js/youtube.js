@@ -43,7 +43,7 @@ const longitudeStr = document.querySelector('#longitude').innerHTML;
                         location.replace('/playlist/all');
                     };
 
-                    httpRequest('POST',"/playlist/add", body, success, fail);
+                    httpRequest('POST',"/map/location/music/add", body, success, fail);
 
 
         }
