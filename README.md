@@ -10,6 +10,13 @@
 
 **서비스**: 유튜브 API와 카카오맵 API를 이용한 음악기록공유 커뮤니티 개발
 
+
+## ERD
+
+<img width="1390" height="902" alt="Daily Location Playlist" src="https://github.com/user-attachments/assets/82255cd3-04ce-4698-aa2a-f72a76116a1f" />
+
+
+
 ## 문제 해결
 
 ### **상황 1** [ 비관적 락을 통해 동시성 제어 ]
