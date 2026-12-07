@@ -12,6 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet"th:href="@{/css/snow.css(ver=2026.01)}">
     <title>Daily Location Playlist</title>
     <style>
         .concept-btn {
@@ -29,6 +30,7 @@
 
 
     </style>
+
 </head>
 <body>
 
@@ -38,8 +40,38 @@
         <a class="navbar-brand" th:href="@{/playlist/all}">
             Daily Location Playlist
         </a>
+
         <!-- 로그인 상태에 따라 다른 메뉴 표시 -->
         <ul class="navbar-nav">
+            <!-- 갱신 대상 영역 -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="ranking-toggle" role="button"
+                   data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                    실시간 랭킹
+                </a>
+                <ul class="dropdown-menu">
+                    <li class="d-flex justify-content-between align-items-center px-3 py-1">
+                        <small id="ranking-updated" class="text-muted"></small>
+                        <button type="button" id="ranking-refresh-btn" class="btn btn-sm btn-outline-secondary">새로고침</button>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+
+                    <!-- 갱신 대상 영역 -->
+                    <li>
+                        <ul id="ranking-list" class="list-unstyled mb-0">
+                            <th:block th:fragment="rankingList">
+                                <li th:each="item, stat : ${rankings}">
+                        <span class="dropdown-item-text"
+                              th:text="${stat.count} + '위: ' + ${item.location}"></span>
+                                </li>
+                                <li th:if="${rankings == null or #lists.isEmpty(rankings)}">
+                                    <span class="dropdown-item-text text-muted">집계된 데이터가 없습니다</span>
+                                </li>
+                            </th:block>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
             <!-- 손님에게는 로그인, 회원가입 메뉴 표시 -->
             <li class="nav-item" sec:authorize="isAnonymous()">
                 <a th:href="@{/login}" class="nav-link">로그인</a>
@@ -64,6 +96,7 @@
                 <ul class="dropdown-menu">
                     <li><a class="dropdown-item" th:href="@{/password}">비밀번호 변경</a></li>
                     <li><a class="dropdown-item" th:href="@{/logout}">로그아웃</a></li>
+                    <li><a class="dropdown-item" th:href="@{/mypage}">마이페이지</a></li>
                     <!-- 확인 없이 바로 로그아웃 수행
                     <li>
                         <form th:action="@{/logout}" method="post">
@@ -77,10 +110,45 @@
     </div>
 </nav>
 <br>
-<div th:replace="${content}"></div>
+<th:block th:fragment="snow">
+    <canvas id="snow"></canvas>
+    <div th:replace="${content}">
+
+    </div>
+    <script th:src="@{/js/snow.js}"></script>
+</th:block>
+
+<script>
+    (function () {
+        const list = document.getElementById('ranking-list');
+        const updated = document.getElementById('ranking-updated');
+        const btn = document.getElementById('ranking-refresh-btn');
+
+        async function refreshRanking(force = false) {
+            try {
+                const res = await fetch('/ranking' + (force ? '?refresh=true' : ''));
+                if (!res.ok) throw new Error(res.status);
+                list.innerHTML = await res.text();
+                updated.textContent = new Date().toLocaleTimeString();
+            } catch (e) {
+                console.error('랭킹 갱신 실패', e);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => refreshRanking(false)); // 최초 로드
+        setInterval(() => { if (!document.hidden) refreshRanking(false); }, 60 * 1000);
+
+        btn.addEventListener('click', () => {
+            refreshRanking(true);
+            btn.disabled = true;                       // 연타 방지
+            setTimeout(() => btn.disabled = false, 3000);
+        });
+    })();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         crossorigin="anonymous">
 </script>
+
 
 </body>
 </html>
