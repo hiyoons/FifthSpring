@@ -20,17 +20,45 @@
         <h1>음악 검색</h1>
         <div class="row align-items-center">
           <div class="col-md-4">
-            <button id="findYoutube" class="w-80 btn btn-success">
-              음악 찾기
+            <button type ="button" id="findYoutube" class="w-80 btn">
+              유튜브
             </button>
+
           </div>
           <div class="col">
-            <label>음악 이름</label>
-            <div id="selectedMusicContainer"></div>
+            <label>음악 등록</label>
+
+            <input
+                    type="text"
+                    id="playlists"
+                    class="form-control"
+                    placeholder="Enter로 추가해보세요."
+            />
+
+            <div class="d-flex flex-row gap-3" id="playlist-container">
+              <p class="playlist-item" th:each="playlist : ${playlists}">
+                <a th:href="${playlist}" target="_blank" class="btn btn-dark playlist-link"
+                   th:text="${playlist}"></a>
+                <button type="button" class="btn btn-default playlist-remove-btn"
+                        th:data-tag="${playlist}">
+                  <i class="bi bi-x-square-fill"></i>
+                </button>
+              </p>
+            </div>
+
+
+              <input
+                      type="hidden"
+                      id="existPlaylists-hidden"
+                      th:value="${existPlaylist}"
+              />
+              <input type="hidden" id="playlists-hidden" />
+
+            <!--            <div id="selectedMusicContainer"></div>-->
           </div>
         </div>
         <h1>태그</h1>
-        <div class="mb-3">
+        <div class="mb-2">
           <label class="form-label">해시태그</label>
 
             <input
@@ -40,7 +68,7 @@
               placeholder="Enter로 추가해보세요."
             />
 
-            <div class="d-flex flex-row gap-3" id="hashtags-container">
+            <div class="mt-3 d-flex flex-row gap-3" id="hashtags-container">
               <p th:if="${tagList}!=null" th:each="tag: ${hashtags}">
                 <a type="button">
                   <button th:text="${tag.getHashTag().getTagName()}" class="btn btn-dark"></button>
@@ -69,30 +97,20 @@
           저장
         </button>
       </form>
-      <script src="/js/youtube.js?testNm=20"></script>
+      <script src="/js/youtube.js?v=<%=System.currentTimeMillis() %>"></script>
       <script type="text/javascript">
-        function setYoutubeTitle(musics) {
-          console.log("전달된 음악목록");
 
-          const container = document.getElementById("selectedMusicContainer");
-          musics.forEach((video) => {
-            const div = document.createElement("div");
-
-            div.innerHTML = `<a href="https://youtube.com/watch?v=${video.videoId}">${video.title}</a>`;
-            div.id = "playItem";
-            container.appendChild(div);
-          });
-        }
-
-        window.onload = function () {
-          document.getElementById("findYoutube").onclick = function () {
+        window.onload = function(){
+                  document.getElementById("findYoutube").onclick = function () {
             window.open(
-              "/youtube/search",
+              "https://www.youtube.com/",
               "",
               "width=800px,height=600px,top=200px,left=200px;"
             );
           };
+
         };
+
       </script>
       <script
         type="text/javascript"
