@@ -1,0 +1,399 @@
+/* ── CSS Variables (Light / Dark Mode) ── */
+:root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: rgba(0, 0, 0, 0.1);
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --accent: #2a2a72;
+    --accent-light: #eeeef8;
+    --input-bg: #fafaf8;
+    --toggle-bg: #d0cfc8;
+    --toggle-knob: #ffffff;
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    --error-bg: rgba(192, 57, 43, 0.07);
+    --error-color: #c0392b;
+    --error-border: #c0392b;
+}
+
+[data-theme="dark"] {
+    --bg: #0f0f13;
+    --surface: #1c1c24;
+    --border: rgba(255, 255, 255, 0.08);
+    --text-primary: #f0efe8;
+    --text-secondary: #8a8a9a;
+    --accent: #6c6fe0;
+    --accent-light: #1e1e30;
+    --input-bg: #14141c;
+    --toggle-bg: #6c6fe0;
+    --toggle-knob: #ffffff;
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    --error-bg: rgba(224, 112, 112, 0.1);
+    --error-color: #e07070;
+    --error-border: #e07070;
+}
+
+/* ── Reset ── */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+}
+
+/* ── Topbar ── */
+.topbar {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 1rem;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 2.5rem;
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text-primary);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+/* ── Dark Mode Toggle ── */
+.toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toggle-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+.toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.toggle input {
+    display: none;
+}
+
+.toggle-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: var(--toggle-bg);
+    transition: background 0.3s;
+}
+
+.toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--toggle-knob);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toggle input:checked ~ .toggle-knob {
+    transform: translateX(20px);
+}
+
+/* ── Page Layout ── */
+.page-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 1rem 4rem;
+}
+
+/* ── Login Card ── */
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.login-card::before {
+    content: '';
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    top: -80px;
+    right: -80px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+}
+
+.card-inner {
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Card Header ── */
+.card-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-bottom: 6px;
+}
+
+.card-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 1.75rem;
+}
+
+/* ── Error Message ── */
+.error-msg {
+    background: var(--error-bg);
+    border: 0.5px solid var(--error-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--error-color);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.error-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--error-color);
+    color: white;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-weight: 700;
+}
+
+/* ── Form Fields ── */
+.field {
+    margin-bottom: 1rem;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.field input {
+    width: 100%;
+    height: 44px;
+    background: var(--input-bg);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.field input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.6;
+}
+
+.field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+/* ── Forgot Password ── */
+.forgot {
+    text-align: right;
+    margin-top: -4px;
+    margin-bottom: 1.25rem;
+}
+
+.forgot a {
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    opacity: 0.85;
+}
+
+.forgot a:hover {
+    opacity: 1;
+    text-decoration: underline;
+}
+
+/* ── Login Button ── */
+.btn-login {
+    width: 100%;
+    height: 46px;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+}
+
+.btn-login:hover {
+    opacity: 0.88;
+}
+
+.btn-login:active {
+    transform: scale(0.98);
+}
+
+/* ── Divider ── */
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 1.5rem 0;
+}
+
+.divider-line {
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+}
+
+.divider span {
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* ── Social Buttons ── */
+.social-row {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-social {
+    flex: 1;
+    height: 40px;
+    background: var(--input-bg);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-weight: 500;
+    transition: background 0.2s;
+    text-decoration: none;
+}
+
+.btn-social:hover {
+    background: var(--accent-light);
+    color: var(--text-primary);
+}
+
+.social-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: white;
+}
+
+.g-icon  { background: #ea4335; }
+.gh-icon { background: #1a1a1a; }
+
+/* ── Signup Link ── */
+.signup-link {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.signup-link a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.signup-link a:hover {
+    text-decoration: underline;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 2rem 1.25rem;
+    }
+
+    .card-title {
+        font-size: 24px;
+    }
+}

@@ -313,14 +313,14 @@ if(likeBtn){
                            };
 
         if(liked){
-              httpRequest('PUT','/playlist/like/delete?id='+Number(postId), body, success, fail);
+              httpRequest('DELETE','/playlist/like/'+Number(postId), body, success, fail);
               this.classList.remove('bi-heart-fill');
               this.classList.add('bi-heart');
               this.dataset.liked = 'false';
         }
         else{
 
-            httpRequest('PUT','/playlist/like/add?id='+Number(postId), body, success, fail);
+            httpRequest('POST','/playlist/like/'+Number(postId), body, success, fail);
 
             this.classList.remove('bi-heart');
             this.classList.add('bi-heart-fill');

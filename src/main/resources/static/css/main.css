@@ -1,0 +1,9 @@
+.bi-heart:hover {
+    color: #dc3545;
+};
+
+.bi-heart-fill {
+    background-color: #dc3545;
+    color: #dc3545;
+};
+

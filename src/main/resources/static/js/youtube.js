@@ -23,13 +23,13 @@ const longitudeStr = document.querySelector('#longitude').innerHTML;
             console.log(JSON.stringify(musicDataArray));
             console.log(document.querySelector('#lotNumberAddress').innerHTML);
             let addressStr=document.querySelector('#lotNumberAddress').innerHTML;
-            let playLists=musicDataArray;
+            let playLists=playlists;
              body = JSON.stringify({
                         latitude: Number(latitudeStr),
                         longitude: Number(longitudeStr),
                         address: addressStr,
                         tagList: hashtags,
-                        songList: playLists
+                        songList: playlists
                     });
                      function success() {
                         alert('등록 완료되었습니다.');
@@ -111,10 +111,215 @@ function httpRequest(method, url, body, success, fail) {
     });
 }
 
-//플레이리스트 기능
-const musicDataArray = document.getElementById("selectedMusicContainer");
-console.log("musicDataArray");
-console.log(musicDataArray);
+
+// 음악(유튜브 링크) 추가 기능
+const playlistInput = document.getElementById("playlists");
+const playlistContainer = document.getElementById("playlist-container");
+const hiddenPlaylistInput = document.getElementById("playlists-hidden");
+const hiddenExistPlaylistInput = document.getElementById("existPlaylists-hidden");
+
+let playlists = [];
+let existPlaylist = [];
+
+
+if (hiddenExistPlaylistInput && hiddenExistPlaylistInput.value) {
+    try {
+        existPlaylist = JSON.parse(hiddenExistPlaylistInput.value);
+    } catch (error) {
+        console.error("JSON.parse 에러:", error.message);
+    }
+}
+
+// 유튜브 제목 가져오기 (실패하면 링크를 그대로 표시)
+async function fetchYoutubeTitle(url) {
+    try {
+        const res = await fetch(
+            "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url)
+        );
+        if (!res.ok) throw new Error("oEmbed 실패: " + res.status);
+        const data = await res.json();
+        return data.title || url;
+    } catch (e) {
+        console.warn("제목을 가져오지 못했습니다:", e.message);
+        return url;
+    }
+}
+
+async function addPlaylist(url) {
+    if (playlists.some((item) => item.href === url)) {
+        alert("이미 추가된 링크입니다.");
+        return;
+    }
+
+    const title = await fetchYoutubeTitle(url);
+
+    const p = document.createElement("p");
+    p.classList.add("playlist-item");
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "btn btn-dark playlist-link";
+    link.textContent = title;          // 버튼에 보이는 텍스트
+    link.title = url;                  // 마우스 올리면 원본 링크 표시
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn btn-default playlist-remove-btn";
+    removeBtn.dataset.tag = url;
+    removeBtn.innerHTML = '<i class="bi bi-x-square-fill"></i>';
+
+    p.appendChild(link);
+    p.appendChild(removeBtn);
+    playlistContainer.appendChild(p);
+
+    playlists.push({ href: url, text: title });
+    syncPlaylistHidden();
+}
+
+// 1) hidden 동기화
+function syncPlaylistHidden() {
+    if (hiddenPlaylistInput) hiddenPlaylistInput.value = JSON.stringify(playlists);
+}
+
+// 2) 서버가 그린 기존 항목 읽기 (제목은 버튼 텍스트에서)
+playlistContainer.querySelectorAll(".playlist-item").forEach((item) => {
+    const link = item.querySelector(".playlist-link");
+    const btn = item.querySelector(".playlist-remove-btn");
+    if (link && btn && !playlists.some((p) => p.href === btn.dataset.tag)) {
+        playlists.push({ href: btn.dataset.tag, text: link.textContent.trim() });
+    }
+});
+syncPlaylistHidden();
+
+// 3) 삭제
+playlistContainer.addEventListener("click", (e) => {
+    const btn = e.target.closest(".playlist-remove-btn");
+    if (!btn) return;
+    btn.closest("p").remove();
+    playlists = playlists.filter((p) => p.href !== btn.dataset.tag);
+    syncPlaylistHidden();
+});
+
+
+if (playlistInput) {
+    playlistInput.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault(); // 폼 submit 방지
+
+        const url = playlistInput.value.trim();
+        if (!url) return;
+
+        if (!isYoutubeUrl(url)) {
+            alert("유튜브 링크만 추가할 수 있어요.");
+            return;
+        }
+        addPlaylist(url);
+        playlistInput.value = "";
+    });
+}
+
+if (playlistInput) {
+    playlistInput.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault(); // 폼 submit 방지
+
+        const url = playlistInput.value.trim();
+        if (!url) return;
+
+        if (!isYoutubeUrl(url)) {
+            alert("유튜브 링크만 추가할 수 있어요.");
+            return;
+        }
+        addPlaylist(url);
+        playlistInput.value = "";
+    });
+}
+
+// 유튜브 링크인지 검사
+function isYoutubeUrl(value) {
+    try {
+        const u = new URL(value);
+        if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+        const host = u.hostname.replace(/^www\./, "").replace(/^m\./, "");
+        return host === "youtube.com" || host === "youtu.be" || host === "music.youtube.com";
+    } catch (e) {
+        return false;
+    }
+}
+
+//function syncPlaylistHidden() {
+//    if (hiddenPlaylistInput) hiddenPlaylistInput.value = playlists.join(",");
+//}
+//
+//function addPlaylist(url) {
+//    if (playlists.includes(url)) {
+//        alert("이미 추가된 링크입니다.");
+//        return;
+//    }
+//
+//    const p = document.createElement("p");
+//    p.classList.add("playlist-item");
+//
+//    const link = document.createElement("a");
+//    link.href = url;
+//    link.target = "_blank";
+//    link.rel = "noopener noreferrer";
+//    link.className = "btn btn-dark playlist-link";
+//    link.textContent = url;
+//
+//    const removeBtn = document.createElement("button");
+//    removeBtn.type = "button";
+//    removeBtn.className = "btn btn-default playlist-remove-btn";
+//    removeBtn.dataset.tag = url;
+//    removeBtn.innerHTML = '<i class="bi bi-x-square-fill"></i>';
+//
+//    p.appendChild(link);
+//    p.appendChild(removeBtn);
+//    playlistContainer.appendChild(p);
+//
+//    playlists.push(url);
+//    syncPlaylistHidden();
+//}
+//
+//if (playlistInput && playlistContainer) {
+//    // 서버가 그린 기존 항목을 배열에 반영
+//    playlistContainer.querySelectorAll(".playlist-remove-btn").forEach((btn) => {
+//        const tag = btn.dataset.tag;
+//        if (tag && !playlists.includes(tag)) playlists.push(tag);
+//    });
+//    syncPlaylistHidden();
+//
+//    // Enter로 추가
+//    playlistInput.addEventListener("keydown", (e) => {
+//        if (e.key !== "Enter") return;
+//        e.preventDefault(); // form submit 방지
+//
+//        const url = playlistInput.value.trim();
+//        if (!url) return;
+//
+//        if (!isYoutubeUrl(url)) {
+//            alert("유튜브 링크만 추가할 수 있어요.");
+//            return;
+//        }
+//        addPlaylist(url);
+//        playlistInput.value = "";
+//    });
+//
+//    // X 버튼 삭제 (서버가 그린 항목 + JS로 추가한 항목 모두 처리)
+//    playlistContainer.addEventListener("click", (e) => {
+//        const btn = e.target.closest(".playlist-remove-btn");
+//        if (!btn) return;
+//
+//        const url = btn.dataset.tag;
+//        btn.closest("p").remove();
+//        playlists = playlists.filter((u) => u !== url);
+//        syncPlaylistHidden();
+//    });
+//}
+
+
 
 
 //해시태그 기능
@@ -155,7 +360,7 @@ if(hiddenExistHashInput!==null&&hiddenExistHashInput.value!==null){
 let hashtags=[];
 if(hashtagsInput!=null){  hashtagsInput.addEventListener("keydown", (event) => {
                                        if (event.key === 'Enter') {
-
+                                           event.preventDefault();
                                            const tag = hashtagsInput.value.trim();
                                            console.log("enter 클릭!");
                                            console.log(tag);
