@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base-layout::layout(~{::section})}">
+<body>
+<section class="container">
+<h1>나의 페이지</h1>
+    <a th:text="${username}"></a>
+    <a th:href="@{/playlist/write/list}">내가 쓴 글</a>
+    <a th:href="@{/playlist/liked/list}">내가 좋아요한 글</a>
+</section>
+</body>
+</html>
