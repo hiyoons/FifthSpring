@@ -22,10 +22,12 @@ public interface PlaylistArticleRepository extends JpaRepository<PlayListArticle
     @Transactional
     Optional<PlayListArticle> findByIdWithPessimisticLock(@Param(value = "id") Long id);
 
+
     Page<PlayListArticle> findByIdIn(List<Long> ids, Pageable pageable);
 
     @Query("Select p from PlayListArticle p JOIN p.tagList tl JOIN tl.hashTag h where h.tagName = :tagName")
     Page<PlayListArticle> findByTagName(@Param(value="tagName")String tagName, Pageable pageable);
+
 
     @Modifying
     @Query("Update PlayListArticle p SET p.viewCnt = p.viewCnt + 1 where p.id = :articleId")
@@ -40,5 +42,6 @@ public interface PlaylistArticleRepository extends JpaRepository<PlayListArticle
     @Query("Update PlayListArticle p SET p.likeCnt = p.likeCnt - 1 where p.id = :articleId")
     void decreaseLike(@Param(value = "articleId") Long articleId);
 
-
+    @Query("Select p from PlayListArticle p JOIN p.member pm1 where pm1.email = :email")
+    Page<PlayListArticle> findByUserEmail(@Param(value="email")String email, Pageable pageable);
 }

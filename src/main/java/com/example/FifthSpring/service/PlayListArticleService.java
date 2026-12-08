@@ -2,31 +2,25 @@ package com.example.FifthSpring.service;
 
 
 import com.example.FifthSpring.dto.PlayListDto;
-import com.example.FifthSpring.dto.RankingDto;
 import com.example.FifthSpring.dto.ShortPlayListDto;
 import com.example.FifthSpring.model.*;
 import com.example.FifthSpring.repository.LikeRepository;
 import com.example.FifthSpring.repository.MemberRepository;
 import com.example.FifthSpring.repository.PlaylistArticleRepository;
+import org.apache.coyote.BadRequestException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Propagation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ZSetOperations;
+
 import org.springframework.data.web.PagedModel;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -69,10 +63,16 @@ public class PlayListArticleService {
         List<HashTag> tagList = tagPlaylistMaps.stream().map(TagPlaylistMap::getHashTag).toList();
         return ShortPlayListDto.builder().id(playListArticle.getId()).tagList(tagList).address(playListArticle.getAddress()).latitude(playListArticle.getLatitude()).longitude(playListArticle.getLongitude()).build();
     }
-    public Page<PlayListDto> findAll(Pageable pageable){
+    public Page<PlayListDto> findAll(Pageable pageable) throws BadRequestException {
         return playlistArticleRepository.findAll(pageable).map(this::mapToPlayListDto);
     }
 
+
+
+    public Page<PlayListDto> findByUserEmail(String userEmail,Pageable pageable){
+        Page<PlayListDto> findByUserEmailAll= playlistArticleRepository.findByUserEmail(userEmail,pageable).map(this::mapToPlayListDto);
+        return findByUserEmailAll;
+    }
     public Page<PlayListDto> findAllOrderByDate(Pageable pageable){
         Sort sort = Sort.by("created").descending();
         pageable = PageRequest.of(0,10,sort);
@@ -90,22 +90,9 @@ public class PlayListArticleService {
     }
 
     public Page<ShortPlayListDto> findByHashTag(String tagName,Pageable pageable){
-//        //1. tagService를 사용해서 tagName관련된 모든 hASH TAG가져오기
-//        List<HashTag> hashItems = hashTagService.findByTagName(tagName).stream().toList();
-//        // 2. HashTag -> TagPlaylistMap -> PlaylistId 추출
-//        List<Long> playlistIds = hashItems.stream()
-//                .flatMap(item -> item.getHashTagPlayListmap().stream())
-//                .map(map -> map.getPlayListArticle().getId())  // 필드명은 실제 엔티티에 맞게 수정
-//                .distinct()
-//                .toList();
-//
-////        // 3. 페이지네이션 적용
-////
-//        return playlistArticleRepository.findByIdIn(playlistIds,pageable)
-//                .map(this::simpleMapToPlaylistdto);  // DTO 변환 메서드에 맞게 수정
+
     return playlistArticleRepository.findByTagName(tagName,pageable).map(this::simpleMapToPlaylistdto);
 
-//        return playlistArticleRepository.findByIdIn(playlistIds,pageable).map(this::mapToPlayListDto);
     }
 
 
@@ -114,7 +101,7 @@ public class PlayListArticleService {
 
        playlistArticleRepository.increaseView(id);
        PlayListArticle playListArticle = playlistArticleRepository.findById(id).orElseThrow();
-        log.info("현재 조회 수: "+String.valueOf(playListArticle.getViewCnt()));
+
         return mapToPlayListDto(playListArticle);
     }
     @Transactional
@@ -122,8 +109,6 @@ public class PlayListArticleService {
 
 
         List<PostLike> likedList = likeRepository.findAllByPlayListArticleId(id);
-
-        //현재 로그인한 사용자가 LIKE했는지
 
         return likedList.stream().anyMatch(item-> item.getMember().getEmail().equals(email));
     }
@@ -144,17 +129,24 @@ public class PlayListArticleService {
 
         /*lock 걸기*/
         PlayListArticle targetPost = playlistArticleRepository.findByIdWithPessimisticLock(id).orElseThrow();//정합성 테스트
-        /*lock 걸린 상태에서 카운트 감소*/
-        playlistArticleRepository.decreaseLike(id);
+
         /*좋아요 삭제*/
         Member member = memberRepository.findByEmail(email).orElseThrow();
-        likeRepository.deleteByPlayListArticleIdAndMember(id,member.getId()); // 순서 변경
-    
+        int deleted = likeRepository.deleteByPlayListArticleIdAndMember(id,member.getId());
+        if(deleted>0){
+            playlistArticleRepository.decreaseLike(id);
+        }
 
-//        PlayListArticle targetPost =playlistArticleRepository.findById(id).orElseThrow();
 
 
         return mapToPlayListDto(targetPost);
 
     }
+
+    /* 유저가  좋아요 한 목록 */
+    public Page<PlayListDto> findByUserLiked(String userEmail,Pageable pageable){
+        Page<PlayListDto> findByUserEmailAll= playlistArticleRepository.findByUserEmail(userEmail,pageable).map(this::mapToPlayListDto);
+        return findByUserEmailAll;
+    }
+
 }
