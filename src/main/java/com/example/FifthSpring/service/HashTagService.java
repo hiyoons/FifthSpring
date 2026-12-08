@@ -15,8 +15,7 @@ import java.util.Optional;
 public class HashTagService {
 
     private final HashtagRepository hashtagRepository;
-    //레디스
-//    private final RedisTemplate<String,String> redisTemplate;
+
 
     public Optional<HashTag> findByTagName(String tagName) {
 
@@ -29,10 +28,4 @@ public class HashTagService {
 
 
 
-//    public List<RankingDto> searchHashtagRank() {
-//        String key = "rank";
-//        ZSetOperations<String,String> ZSetOperation = redisTemplate.opsForZSet();
-//        Set<ZSetOperations.TypedTuple<String>> typeTuples = ZSetOperation.reverseRangeByScoreWithScores(key,0,10);
-//        return typeTuples.stream().map(RankingDto::convertToRankingDto).collect(Collectors.toList());
-//    }
 }
