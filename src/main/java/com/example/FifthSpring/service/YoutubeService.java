@@ -17,6 +17,9 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
@@ -40,7 +43,10 @@ public class YoutubeService {
 
     private final PlayListHashTagService playListHashTagService;
     private final PlayListSongService playListSongService;
+    private final MemberRepository memberRepository;
 
+    //인기 장소 등록
+    private final SearchService searchService;
 
     public List<SearchResult> searchTopVideos(String query) throws GeneralSecurityException, IOException {
         YouTube youtubeService = new YouTube.Builder(
@@ -80,10 +86,10 @@ public class YoutubeService {
                 .updated(playListArticle.getUpdated()).tagList(tagList).build();
     }
 
-    public void save(Long id, PlayListForm playListForm){
+    public void save(Long id, PlayListForm playListForm,String email){
 
-
-        PlayListArticle playListArticle= PlayListArticle.builder().id(playListForm.getId()).latitude(playListForm.getLatitude()).longitude(playListForm.getLongitude()).address(playListForm.getAddress()).build();
+        Member member = memberRepository.findByEmail(email).orElseThrow();
+        PlayListArticle playListArticle= PlayListArticle.builder().member(member).id(playListForm.getId()).latitude(playListForm.getLatitude()).longitude(playListForm.getLongitude()).address(playListForm.getAddress()).build();
 
         List<HashTag> tagList = playListForm.getTagList();
         List<TagPlaylistMap> tagPlaylistMapList = new ArrayList<TagPlaylistMap>();
@@ -113,7 +119,11 @@ public class YoutubeService {
 
         playlistArticleRepository.save(playListArticle);
 
+        //장소 등록
+        if(StringUtils.hasText(playListForm.getAddress())){
+            searchService.logAndCountKeyLocation(playListForm.getAddress());
 
+        }
 
     }
 
@@ -167,7 +177,17 @@ public class YoutubeService {
 
     }
 
+    @Transactional
     public void delete(Long id){
+
+        PlayListArticle playListArticle = playlistArticleRepository.findById(id).orElseThrow();
+        String address = playListArticle.getAddress();
         playlistArticleRepository.deleteById(id);
+        if (StringUtils.hasText(address)) {
+            searchService.logAndUncountKeyLocation(address);
+        }
+
+
+
     }
 }

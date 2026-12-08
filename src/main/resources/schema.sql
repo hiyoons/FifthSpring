@@ -1,4 +1,4 @@
-CREATE TABLE member (
+CREATE TABLE IF NOT EXISTS member (
     id INTEGER AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(128) NOT NULL,
     email VARCHAR(256) NOT NULL UNIQUE,
@@ -24,7 +24,7 @@ CREATE TABLE member (
 --
 
 
-CREATE TABLE hashtag (
+CREATE TABLE IF NOT EXISTS hashtag (
     id INTEGER AUTO_INCREMENT PRIMARY KEY,
     tag_name VARCHAR(256)
 );
@@ -41,7 +41,7 @@ CREATE TABLE hashtag (
 
 
 
-CREATE TABLE play_list_article (
+CREATE TABLE IF NOT EXISTS play_list_article (
        id INTEGER AUTO_INCREMENT PRIMARY KEY,
        latitude DECIMAL(11,8),
        longitude DECIMAL(11,8),
@@ -50,7 +50,7 @@ CREATE TABLE play_list_article (
        updated DATETIME
 );
 
-CREATE TABLE tag_playlist_map (
+CREATE TABLE IF NOT EXISTS tag_playlist_map (
     playlist_tag_id INTEGER AUTO_INCREMENT PRIMARY KEY,
     play_list_article_id INTEGER,
     hashtag_id INTEGER,
@@ -60,13 +60,13 @@ CREATE TABLE tag_playlist_map (
      FOREIGN KEY(hashtag_id) REFERENCES hashtag(id)
 );
 
-CREATE TABLE Song (
+CREATE TABLE IF NOT EXISTS Song (
     id INTEGER AUTO_INCREMENT PRIMARY KEY,
     text VARCHAR(256),
     href VARCHAR(256)
 );
 
-CREATE TABLE song_playlist_map (
+CREATE TABLE IF NOT EXISTS song_playlist_map (
     playlist_song_id INTEGER AUTO_INCREMENT PRIMARY KEY,
     play_list_article_id INTEGER,
     song_id INTEGER,

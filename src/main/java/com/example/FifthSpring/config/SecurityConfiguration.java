@@ -79,6 +79,8 @@ public class SecurityConfiguration {
             @Override
             public void customize(WebSecurity web) {
                 web.ignoring().requestMatchers(
+
+                        "/favicon.ico","/resources/**","/error",
                         "/css/**",
                         "/js/**",
                         "/image/**",

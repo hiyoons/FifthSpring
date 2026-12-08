@@ -1,18 +1,14 @@
 package com.example.FifthSpring.service;
 
-import com.example.FifthSpring.dto.RankingDto;
 import com.example.FifthSpring.model.*;
 import com.example.FifthSpring.repository.HashtagRepository;
 import com.example.FifthSpring.repository.PlaylistHashTagRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ZSetOperations;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Transactional

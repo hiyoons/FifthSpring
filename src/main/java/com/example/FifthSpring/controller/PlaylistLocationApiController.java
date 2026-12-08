@@ -17,6 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 
 @RestController
 @RequestMapping("/api/playlist")
@@ -51,13 +53,13 @@ public class PlaylistLocationApiController {
 
 
     @PostMapping("/add")
-    public ResponseEntity<?> addLocationWithMusic(@RequestBody PlayListForm playListForm, BindingResult bindingResult){
+    public ResponseEntity<?> addLocationWithMusic(@RequestBody PlayListForm playListForm, BindingResult bindingResult, Principal principal){
         if(bindingResult.hasErrors()){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(playListForm);
         }
 
-
-        youtubeService.save(0L,playListForm);
+        String email = principal.getName();
+        youtubeService.save(0L,playListForm,email);
 
         return ResponseEntity.status(HttpStatus.OK).body(playListForm);
     }

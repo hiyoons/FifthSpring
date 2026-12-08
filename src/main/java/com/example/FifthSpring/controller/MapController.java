@@ -13,6 +13,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 @Controller
 @Slf4j
 @RequestMapping("/map")
@@ -32,14 +34,16 @@ public class MapController {
 
     @PostMapping("/location/music/add")
     @ResponseBody
-    public String addLocationWithMusic(@RequestBody PlayListForm playListForm, BindingResult bindingResult){
+    public String addLocationWithMusic(@RequestBody PlayListForm playListForm, BindingResult bindingResult, Principal principal){
         if(bindingResult.hasErrors()){
 
             return "kakaomap";
         }
+        String email = principal.getName(); // 또는 @AuthenticationPrincipal
+        log.info("이메일: "+email);
         log.info("playListForm 정보: "+playListForm);
 
-        youtubeService.save(0L,playListForm);
+        youtubeService.save(0L,playListForm,email);
 
         return "redirect:/playlist/all";
     }

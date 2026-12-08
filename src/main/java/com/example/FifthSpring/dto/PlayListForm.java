@@ -2,6 +2,7 @@ package com.example.FifthSpring.dto;
 
 
 import com.example.FifthSpring.model.HashTag;
+import com.example.FifthSpring.model.Member;
 import com.example.FifthSpring.model.Song;
 import lombok.*;
 
