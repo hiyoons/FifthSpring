@@ -59,20 +59,38 @@
         var mapList = [];
         console.log("contentList");
         console.log(contentList);
-     contentList.forEach(content=> {
-            if (content.tagList.length>0){
 
-            mapList.push([content.latitude,content.longitude,content.tagList]);}
-            else{
+
+             function makeOverWindow(map,marker,infoWindow){
+            return function(){
+                infoWindow.open(map,marker);
+            }
+        }
+
+        function makeOutWindow(infoWindow){
+            return function(){
+                infoWindow.close();
+            }
+        }
+
+
+
+
+        contentList.forEach(content=> {
+                if (content.tagList.length>0){
+
+                    mapList.push([content.latitude,content.longitude,content.tagList]);}
+                else{
                 mapList.push([content.latitude,content.longitude]);
-                }
-
+                    }
         });
-        var mapContainer = document.getElementById('map'), // 지도를 표시할 div
-                    mapOption = {
+
+
+        var mapContainer = document.getElementById('map'); // 지도를 표시할 div
+        mapOption = {
                         center: new kakao.maps.LatLng(mapList[0][0], mapList[0][1]),// 지도의 중심좌표
                         level: 3 // 지도의 확대 레벨
-                    };
+       };
 
                      // 지도를 표시할 div와  지도 옵션으로  지도를 생성합니다
         var map = new kakao.maps.Map(mapContainer, mapOption);
@@ -82,8 +100,10 @@
 
             var marker = new kakao.maps.Marker({
                 map: map,
-                position: new kakao.maps.LatLng(mapList[i][0],mapList[i][1])
+                position: new kakao.maps.LatLng(mapList[i][0],mapList[i][1]),
+
             });
+
             var mapTagList = [];
             var tagItem = mapList[i][2];
             if (tagItem){
@@ -96,27 +116,21 @@
                 }
                 console.log(mapTagList.join(', '));
 
-            }
-             var mapInfo = '<div>' + mapTagList.join(', ') + '</div>';
-
-                 var infoWindow = new kakao.maps.InfoWindow({
-                 content: mapInfo
-                });
+                var mapInfo = '<div style="padding:5px; color:#212529;">' + mapTagList.join(', ') + '</div>';
+                var infoWindow = new kakao.maps.InfoWindow({
+                content: mapInfo});
                 kakao.maps.event.addListener(marker, 'mouseover', makeOverWindow(map,marker,infoWindow));
-         kakao.maps.event.addListener(marker, 'mouseout', makeOutWindow(infoWindow));
+                kakao.maps.event.addListener(marker, 'mouseout', makeOutWindow(infoWindow));
+
+
+
+            }
+
         }
 
-        function makeOverWindow(map,marker,infoWindow){
-            return function(){
-                infoWindow.open(map,marker);
-            }
-        }
 
-        function makeOutWindow(infoWindow){
-            return function(){
-                infoWindow.close();
-            }
-        }
+
+
 
     </script>
 </section>

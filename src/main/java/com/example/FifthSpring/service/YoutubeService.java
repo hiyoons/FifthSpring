@@ -33,11 +33,7 @@ import java.util.List;
 @Transactional
 public class YoutubeService {
 
-    @Value("${youtube.api.key}")
-    private String API_KEY;
 
-
-    private static final long MAX_RESULTS = 10;
     private final PlaylistArticleRepository playlistArticleRepository;
 
 
@@ -48,25 +44,7 @@ public class YoutubeService {
     //인기 장소 등록
     private final SearchService searchService;
 
-    public List<SearchResult> searchTopVideos(String query) throws GeneralSecurityException, IOException {
-        YouTube youtubeService = new YouTube.Builder(
-                GoogleNetHttpTransport.newTrustedTransport(),
-                GsonFactory.getDefaultInstance(),
-                null
-        ).setApplicationName("youtube-api-demo").build();
 
-        YouTube.Search.List request = youtubeService.search()
-                .list(Collections.singletonList("snippet"));
-
-        SearchListResponse response = request.setKey(API_KEY)
-                .setQ(query)
-                .setType(Collections.singletonList("video"))
-                .setOrder("viewCount") // 조회수 기준 정렬
-                .setMaxResults(MAX_RESULTS)
-                .execute();
-
-        return response.getItems();
-    }
 
     private PlayListDto mapToPlayListDto(PlayListArticle playListArticle){
 
