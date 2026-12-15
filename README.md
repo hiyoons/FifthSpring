@@ -15,7 +15,8 @@
 
 <img width="1390" height="902" alt="Daily Location Playlist" src="https://github.com/user-attachments/assets/82255cd3-04ce-4698-aa2a-f72a76116a1f" />
 
-
+## 서비스 링크
+http://52.79.226.97:8080/playlist/all
 
 ## 문제 해결
 
