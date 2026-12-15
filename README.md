@@ -1,6 +1,5 @@
 # 카카오맵 API 및 Youtube API를 이용한 기록 서비스
-## 서비스 링크
-http://52.79.226.97:8080/playlist/all
+
 
 
 
