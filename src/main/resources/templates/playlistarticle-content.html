@@ -60,15 +60,16 @@
     </table>
 
     <a type="button" class="btn btn-info btn-sm"  th:href="@{/playlist/all}">목록</a>
-    <span th:if="${#authentication.principal.username}==${playList.userEmail}">
-        <a type="button" class="btn btn-warning btn-sm" th:href="@{/playlist/content/edit/{id}(id=${playList.id})}">수정</a>
-
+    <span th:if="${isOwner}">
+    <a type="button" class="btn btn-warning btn-sm"
+       th:href="@{/playlist/content/edit/{id}(id=${playList.id})}">수정</a>
     <button type="button" class="btn btn-danger btn-sm" id="deleteBtn">삭제</button>
-    </span>
-    <a type="button" th:id="'likeBtn-' + ${playList.id}"
-       th:class="${liked} ? 'bi bi-heart-fill' : 'bi bi-heart'"
-       th:data-post-id="${playList.id}"
-       th:data-liked="${liked}"></a>
+        <a type="button" th:id="'likeBtn-' + ${playList.id}"
+           th:class="${liked} ? 'bi bi-heart-fill' : 'bi bi-heart'"
+           th:data-post-id="${playList.id}"
+           th:data-liked="${liked}"></a>
+</span>
+
 
 
 <!--    <th:block sec:authorize="isAuthenticated()" th:if="${#authentication.principal.memberId == article.getMemberId}">-->
