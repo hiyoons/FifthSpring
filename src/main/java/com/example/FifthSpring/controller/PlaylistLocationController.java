@@ -77,11 +77,13 @@ public class PlaylistLocationController {
             //현재 로그인한 사람?
 
             boolean isOwner = false;
+            boolean liked = false;
             if (userDetails != null) {
                 isOwner = userDetails.getUsername().equals(playListDto.getUserEmail());
+                liked = playListArticleService.isLike(id, userDetails.getUsername());
             }
             model.addAttribute("isOwner", isOwner);
-
+            model.addAttribute("liked", liked);
 
             model.addAttribute("playList",playListDto);
             model.addAttribute("kakaoApiKey",apiKey);

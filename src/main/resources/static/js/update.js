@@ -287,48 +287,41 @@ function updateHiddenInput() {
 
 
 //좋아요 버튼 업데이트
-const articleId = document.getElementById('playlist-id').textContent;
+document.addEventListener('DOMContentLoaded', function () {
+    const articleId = document.getElementById('playlist-id').textContent.trim();
+    const likeBtn = document.getElementById('likeBtn-' + articleId);
+    if (!likeBtn) return;
 
-const likeBtn =  document.getElementById('likeBtn-' + articleId);
-if(likeBtn){
+    likeBtn.addEventListener('click', function () {
+        const btn = this;
+        const postId = Number(btn.dataset.postId);
+        const liked = btn.dataset.liked === 'true';
 
-    likeBtn.addEventListener('click',function()
-    {
-        const postId = this.dataset.postId;
-         const liked = this.dataset.liked === 'true';
+        const body = JSON.stringify({ id: postId });
 
-          body = JSON.stringify({
-                                 id : Number(postId),
-                                 });
         function success() {
-                               alert('업데이트 완료되었습니다.');
-                               alert(body);
+            alert('업데이트 완료되었습니다.');
 
-                               location.replace('/playlist/content?id='+Number(postId));
-                           };
-                           function fail() {
-                               alert('업데이트 실패했습니다.');
-                               alert(body);
-                               location.replace('/playlist/content?id='+Number(postId));
-                           };
-
-        if(liked){
-              httpRequest('DELETE','/playlist/like/'+Number(postId), body, success, fail);
-              this.classList.remove('bi-heart-fill');
-              this.classList.add('bi-heart');
-              this.dataset.liked = 'false';
-        }
-        else{
-
-            httpRequest('POST','/playlist/like/'+Number(postId), body, success, fail);
-
-            this.classList.remove('bi-heart');
-            this.classList.add('bi-heart-fill');
-            this.dataset.liked = 'true';
-
+            // 성공한 뒤에 하트 상태 변경
+            if (liked) {
+                btn.classList.remove('bi-heart-fill', 'text-danger');
+                btn.classList.add('bi-heart');
+                btn.dataset.liked = 'false';
+            } else {
+                btn.classList.remove('bi-heart');
+                btn.classList.add('bi-heart-fill', 'text-danger');
+                btn.dataset.liked = 'true';
+            }
         }
 
+        function fail() {
+            alert('업데이트 실패했습니다.');
         }
-    )
 
-}
+        if (liked) {
+            httpRequest('DELETE', '/playlist/like/' + postId, body, success, fail);
+        } else {
+            httpRequest('POST', '/playlist/like/' + postId, body, success, fail);
+        }
+    });
+});
